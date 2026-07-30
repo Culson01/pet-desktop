@@ -902,8 +902,14 @@ function createPet(manifest) {
 
   el.addEventListener("click", () => {
     if (performance.now() < pet.suppressClickUntil) return;
-    startOneShot(hasAction("biteCursor") && Math.random() < 0.65 ? "biteCursor" : "pawScreen");
-    setBubble("\u62cd\u4f60\uff01", 1500);
+    const clickActions = [
+      ["pawScreen", "\u62cd\u4f60\uff01"],
+      ["biteCursor", "\u54ac\u4f60\uff01"],
+      ["happyJump", "\u563f\u563f\uff01"]
+    ].filter(([action]) => hasAction(action));
+    const [action, text] = randomItem(clickActions);
+    startOneShot(action);
+    setBubble(text, 1500);
   });
 
   el.addEventListener("dblclick", () => {
