@@ -212,11 +212,6 @@ function returnHome() {
 async function togglePassthrough() {
   state.passthroughOnly = !state.passthroughOnly;
   hideContextMenu();
-  if (state.passthroughOnly && state.pet) {
-    state.pet.behavior = "";
-    state.pet.mode = "held";
-    startIdleLoop();
-  }
   await window.petAPI?.setPassthroughMode?.(state.passthroughOnly);
   showToast(state.passthroughOnly ? "\u7a7f\u900f\u6a21\u5f0f\uff1a\u5f00" : "\u7a7f\u900f\u6a21\u5f0f\uff1a\u5173");
 }
@@ -704,11 +699,7 @@ function finishDragging(event = null) {
     pet.cursorReactionLockUntil = performance.now() + 5000;
     pet.nextCursorBiteAt = scheduleCursorBite(performance.now() + 5000);
     pet.el.classList.remove("dragging");
-    if (state.passthroughOnly) {
-      pet.behavior = "";
-      pet.mode = "held";
-      startIdleLoop();
-    } else if (pet.y < groundY() - 60) {
+    if (pet.y < groundY() - 60) {
       enterElevatedMode();
     } else {
       pet.mode = "ground";
@@ -782,14 +773,6 @@ function tick(now) {
   advanceFrame(dt);
 
   if (state.paused && !pet.dragging) {
-    if (pet.action !== "idle" && hasAction("idle")) startIdleLoop();
-  } else if (
-    state.passthroughOnly
-    && !pet.dragging
-    && pet.mode !== "returning"
-    && !["acting", "settling"].includes(pet.transition)
-  ) {
-    pet.behavior = "";
     if (pet.action !== "idle" && hasAction("idle")) startIdleLoop();
   } else if (pet.dragging) {
     if (pet.dragStartedAt && now - pet.dragStartedAt > 15000) {
